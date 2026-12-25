@@ -5,6 +5,6 @@ A plain HTML, CSS and JavaScript site with no build step. Open `index.html` in a
 - `index.html`: all the text
 - `style.css`: colours and layout
 - `script.js`: the opening light scene, scan simulation and charts
-- `data.js`: the laser measurement from the stray light repository
+- `data.js`: the laser measurement and the land map for the globe
 
 The site is published by GitHub Pages from the `main` branch, at https://munebali132.github.io.

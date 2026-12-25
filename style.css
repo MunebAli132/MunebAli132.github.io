@@ -51,7 +51,7 @@ dd{font-weight:600;line-height:1.45}
 .hero dl div{flex:1 1 240px;max-width:360px}
 .hero dl,.hero .role,.note p,.cap{text-shadow:0 0 14px #07030c,0 0 4px #07030c}
 .hero dt{color:#e4d8ea}
-.hero .line{background:#07030c99}
+.hero .line,footer .line{background:#07030c99;color:#fff}
 .cap{position:absolute!important;left:0;right:0;bottom:15vh;font-size:clamp(32px,5vw,68px);line-height:1.08;letter-spacing:-.03em;font-weight:750;text-wrap:balance;padding-right:max(48px,34vw);visibility:hidden}
 .cap{max-width:1288px;margin-inline:auto}
 .cap.high{bottom:auto;top:clamp(76px,13vh,130px)}
@@ -111,12 +111,39 @@ article h3{font-size:21px;margin-bottom:6px}
 .group li{display:grid;grid-template-columns:2fr 3fr;gap:2px 24px;padding:10px 0}
 .group a,.group b{font-weight:650}
 .group span{color:var(--soft)}
-footer{background:var(--plum);color:#fff}
+footer{position:relative;overflow:hidden;background:#07030c;color:#fff;--ink:#fff;--bg:#07030c;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(32px,6vh,64px)}
+#finale,#finale #film{position:absolute;inset:0;width:100%;height:100%}
+footer .wide{position:relative;z-index:1}
+.still footer{min-height:0}
+#journey{height:400vh;padding:0;background:#07030c;color:#fff}
+.pin{position:sticky;top:0;height:100vh;height:100svh;min-height:540px;overflow:hidden;display:flex;align-items:center}
+#globe{position:absolute;inset:0;width:100%;height:100%}
+.pin .wide{position:relative}
+.pin h2{font-size:20px;letter-spacing:0;font-weight:600;color:#e4d8ea;margin-bottom:14px}
+.pin ol{list-style:none;display:grid;max-width:min(480px,42vw)}
+.pin li{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,transform .5s cubic-bezier(.2,.7,.2,1),visibility 0s .35s}
+.pin li.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s .1s,transform .6s .1s cubic-bezier(.2,.7,.2,1)}
+.pin h3{font-size:clamp(42px,6.4vw,92px);line-height:1;letter-spacing:-.04em;font-weight:800;margin-left:-.04em}
+.pin .where{margin:10px 0 14px;font-size:20px;color:#ff9acb}
+.still #journey{height:auto}
+.still .pin{position:relative;height:auto;padding-block:64px}
+.still .pin ol{gap:24px}
+.still .pin li{grid-area:auto;opacity:1;visibility:visible;transform:none}
+.still .pin h3{font-size:26px;letter-spacing:-.01em}
+#publications .rows li{position:relative;isolation:isolate}
+#publications .rows li::before{content:"";position:absolute;inset:0 -16px;z-index:-1;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),#ffd9a8,#ffb3d4 22%,#cdb8ff 42%,#b3e2ff 60%,transparent 78%)}
+#publications .rows li:hover::before{opacity:.75}
+:root[data-theme=dark] #publications .rows li:hover::before{opacity:.2}
+@media(prefers-color-scheme:dark){#publications .rows li:hover::before{opacity:.2}}
 footer .btn{background:#fff;color:var(--plum);border-color:#fff}
+footer .btn.line{background:#07030c99;color:#fff}
 @media(max-width:760px){
  .intro,.split,.interests,.interests ul,.rows li,.facts,.three,.group,.group li{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:760px){
+ .pin{align-items:flex-end;padding-bottom:7vh}
+ .pin ol{max-width:none}
+ .pin p{text-shadow:0 0 10px #07030c}
  .hero dl{gap:8px}
  .hero dl div{flex:1 1 100%;max-width:none;display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:15px}
  .hero .links{gap:8px}.hero .btn{padding:0 14px;font-size:16px}
@@ -125,4 +152,4 @@ footer .btn{background:#fff;color:var(--plum);border-color:#fff}
  .cap{padding-right:16px}
 }
 @media(prefers-reduced-motion:reduce){.hero *{animation:none!important}html{scroll-behavior:auto}}
-@media print{.rise,.sweep,.grow{opacity:1!important;transform:none!important;clip-path:none!important}.progress,#pause{display:none}}
+@media print{#journey,footer{height:auto;min-height:0}.pin{position:static;height:auto}.pin li{grid-area:auto;opacity:1;visibility:visible}.rise,.sweep,.grow{opacity:1!important;transform:none!important;clip-path:none!important}.progress,#pause{display:none}}

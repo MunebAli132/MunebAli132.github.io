@@ -29,13 +29,15 @@
 
   // Hero: one cloud of light points that moves through three scenes as the page scrolls
   // 0 interfering waves, 1 hyperspectral cube (one slice per wavelength), 2 spectrum
+  // The same cloud returns at the end of the page and spells a greeting
   const film = document.getElementById('film'), hero = film.closest('.hero');
   const root = document.documentElement;
   const gl = film.getContext('webgl', { antialias: false, alpha: false });
   const vert = `precision highp float;
   attribute vec4 a; // image x, image y, slice, random
   attribute vec3 b; // three more random numbers
-  uniform float t, k, asp, px; uniform vec3 m; uniform vec2 look;
+  attribute vec2 c; // place in the greeting, 1 unit wide
+  uniform float t, k, f, asp, px; uniform vec3 m; uniform vec2 look;
   varying vec3 col;
   vec3 spectral(float w) { // 0 violet to 1 red
     vec3 c = clamp(vec3(1.6 - abs(w - .86) * 4.2, 1.35 - abs(w - .54) * 3.6, 1.35 - abs(w - .2) * 3.7), 0., 1.);
@@ -87,6 +89,19 @@
     float fly = 4. * (s1 * (1. - s1) + s2 * (1. - s2));
     p += fly * .75 * vec3(sin(a.w * 40. + t + p.y * 2.), cos(b.x * 40. + t * .8 + p.x * 2.), sin(b.y * 40. + p.x));
     col = mix(mix(cSea, cCube, s1), cSpec, s2) * (1. - .45 * fly);
+    if (f >= 0.) {
+      float half_ = 5.2 * asp / 1.35, s3 = smoothstep(0., 1., clamp(f * 1.7 - a.w * .7, 0., 1.));
+      vec3 cloud = vec3((b.x - .5) * half_ * 2.6, (b.y - .5) * 9., -3.2 - b.z * 5.);
+      cloud += .4 * vec3(sin(t * .5 + b.y * 20.), cos(t * .4 + b.x * 20.), 0.);
+      vec3 word = vec3(c * half_ * mix(1.5, 1.84, narrow) + vec2(0., mix(.95, 1.25, narrow)), -5.2);
+      word.y += .07 * sin(word.x * 1.7 - t * 1.6);
+      word.xy += (b.xy - .5) * .03;
+      vec2 away = word.xy - vec2(look.x * half_, (look.y - .06) * 5.2 / 1.35);
+      float push = m.z * exp(-dot(away, away) * 1.1);
+      word += vec3(normalize(away + .001) * push * (.5 + b.z), push * (b.x - .3) * 2.);
+      p = mix(cloud, word, s3);
+      col = spectral(clamp(c.x * .95 + .5 + .06 * sin(t * .6), 0., 1.)) * mix(.3, .34 + .4 * step(.8, b.z) + push, s3);
+    }
     float depth = max(.3, -p.z);
     gl_Position = vec4(p.x * 1.35 / asp, p.y * 1.35 + .06 * depth, 0., depth);
     float size = mix(mix(.036, .03, s1), .034, s2);
@@ -108,13 +123,35 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
     for (const [name, size, from] of [['a', 4, 0], ['b', 3, 16]]) { const at = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, size, gl.FLOAT, false, 28, from); }
+    // Sample the greeting's letters into one place per point
+    const word = gl.createBuffer(); let wordFor = null;
+    const spell = narrow => {
+      if (wordFor === narrow) return;
+      wordFor = narrow;
+      const cv = document.createElement('canvas'), x = cv.getContext('2d', { willReadFrequently: true }), lines = narrow ? ['Say', 'hello'] : ['Say hello'];
+      cv.width = 1000; cv.height = narrow ? 760 : 320;
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+      let size = 460; const font = () => { x.font = `800 ${size}px Schibsted, Arial, sans-serif`; };
+      font(); while (Math.max(...lines.map(l => x.measureText(l).width)) > 960) { size -= 6; font(); }
+      lines.forEach((l, i) => x.fillText(l, 500, cv.height / 2 + (i - (lines.length - 1) / 2) * size * .84));
+      const d = x.getImageData(0, 0, cv.width, cv.height).data, ink = [];
+      for (let i = 3, n = 0; i < d.length; i += 4, n++) if (d[i] > 128) ink.push(n);
+      const spots = new Float32Array(count * 2);
+      for (let i = 0; i < count; i++) { const n = ink[Math.floor(Math.random() * ink.length)]; spots[i * 2] = (n % 1000 + Math.random()) / 1000 - .5; spots[i * 2 + 1] = (cv.height / 2 - Math.floor(n / 1000) - Math.random()) / 1000; }
+      gl.bindBuffer(gl.ARRAY_BUFFER, word); gl.bufferData(gl.ARRAY_BUFFER, spots, gl.STATIC_DRAW);
+      const at = gl.getAttribLocation(pr, 'c'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    };
+    spell(innerWidth < 760);
+    document.fonts?.load('800 40px Schibsted').then(() => { const n = wordFor; wordFor = null; spell(n); });
+    const stage = film.parentElement, finale = document.getElementById('finale');
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(.027, .012, .047, 1);
-    const at = n => gl.getUniformLocation(pr, n), u = { t: at('t'), k: at('k'), asp: at('asp'), px: at('px'), m: at('m'), look: at('look') };
+    const at = n => gl.getUniformLocation(pr, n), u = { t: at('t'), k: at('k'), f: at('f'), asp: at('asp'), px: at('px'), m: at('m'), look: at('look') };
     const mouse = { x: 0, y: 0, lx: 0, ly: 0, on: 0, aim: 0 };
     const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
     let k = -1;
     const draw = time => {
       const cw = film.clientWidth, ch = film.clientHeight, s = Math.min(devicePixelRatio || 1, 2) * quality;
+      const end = film.parentElement === finale;
       const w = Math.round(cw * s), h = Math.round(ch * s);
       if (film.width !== w || film.height !== h) { film.width = w; film.height = h; gl.viewport(0, 0, w, h); }
       const run = hero.offsetHeight - ch, at = run > 10 ? Math.min(1, Math.max(0, scrollY / run)) : 0;
@@ -127,7 +164,11 @@
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(u.t, time + 20); gl.uniform1f(u.k, k); gl.uniform1f(u.asp, w / h); gl.uniform1f(u.px, h);
       gl.uniform3f(u.m, mouse.lx * z * (w / h) / 1.35, -z, mouse.on); gl.uniform2f(u.look, mouse.lx, mouse.ly);
+      const box = end ? film.getBoundingClientRect() : null;
+      if (end) { gl.uniform2f(u.look, mouse.lx, mouse.ly + 2 * box.top / innerHeight); spell(cw < 760); }
+      gl.uniform1f(u.f, end ? Math.min(1, Math.max(0, (innerHeight - box.top) / innerHeight * 1.35 - .3)) : -1);
       gl.drawArrays(gl.POINTS, 0, count);
+      if (end) return;
       show(scenes[0], 1 - k * 2.6); show(scenes[1], 1.7 - Math.abs(k - 1) * 3.4); show(scenes[2], (k - 1.6) * 3.4); show(hint, 1 - k * 4);
     };
     addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = 1 - e.clientY / innerHeight * 2; mouse.aim = 1; }, { passive: true });
@@ -135,10 +176,97 @@
     const again = () => { if (paused) draw(it.clock); };
     addEventListener('scroll', again, { passive: true });
     new ResizeObserver(again).observe(film);
+    // Move the one canvas to whichever end of the page is near
+    if (!calm.matches) addEventListener('scroll', () => {
+      const home = finale.getBoundingClientRect().top < innerHeight * 1.5 ? finale : stage;
+      if (film.parentElement !== home) { home.prepend(film); draw(it.clock); }
+    }, { passive: true });
     return true;
   };
   if (calm.matches) root.classList.add('still');
   if (!gl || !startFilm()) { film.hidden = true; root.classList.add('still', 'flat'); }
+
+  // Journey: a globe of light points that turns to each city as the page scrolls
+  const globe = document.getElementById('globe'), gx = globe.getContext('2d'), journey = document.getElementById('journey');
+  const stops = [...journey.querySelectorAll('li')];
+  const rad = Math.PI / 180;
+  const place = (lat, lon) => [Math.cos(lat * rad) * Math.sin(lon * rad), Math.sin(lat * rad), Math.cos(lat * rad) * Math.cos(lon * rad)];
+  const cities = [[32.08, 72.67], [47.5, 19.04], [62.6, 29.76], [51.05, 3.72], [34.77, 137.39], [45.44, 4.39], [48.57, 7.75]].map(c => place(...c));
+  const zoom = [1.15, 1.4, 1.45, 1.6, 1.15, 1.7, 1.75];
+  const ground = [];
+  land.forEach((runs, r) => {
+    const lat = -56 + r * 1.1, m = Math.round(360 * Math.cos(lat * rad) / 1.1);
+    for (let i = 0; i < runs.length; i += 2) for (let n = 0; n < runs[i + 1]; n++) ground.push(place(lat, -180 + (runs[i] + n) * 360 / m));
+  });
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const slerp = (a, b, f) => { const o = Math.acos(Math.min(1, dot(a, b))), s = Math.sin(o) || 1; return a.map((v, i) => (Math.sin((1 - f) * o) * v + Math.sin(f * o) * b[i]) / s); };
+  const smooth = x => x * x * (3 - 2 * x);
+  let where = calm.matches ? 6 : 0;
+  const drawGlobe = time => {
+    const cw = globe.clientWidth, ch = globe.clientHeight, s = Math.min(devicePixelRatio || 1, 1.75);
+    if (globe.width !== Math.round(cw * s)|| globe.height !== Math.round(ch * s)) { globe.width = Math.round(cw * s); globe.height = Math.round(ch * s); }
+    gx.setTransform(s, 0, 0, s, 0, 0);
+    gx.clearRect(0, 0, cw, ch);
+    const run = journey.offsetHeight - ch, at = calm.matches || run < 10 ? 6 : Math.min(1, Math.max(0, -journey.getBoundingClientRect().top / run * 1.06 - .03)) * 6;
+    // Rest at each city, travel in between
+    const rest = Math.min(5, Math.floor(at)), goal = rest + smooth(Math.min(1, Math.max(0, (at - rest - .22) / .56)));
+    where += (goal - where) * (paused ? 1 : .16);
+    const i = Math.min(5, Math.floor(where)), f = where - i, a = cities[i], b = cities[i + 1];
+    const far = Math.acos(dot(a, b)), eye = slerp(a, b, f);
+    stops.forEach((li, n) => li.classList.toggle('on', n === Math.round(where)));
+    const phone = cw <= 760, R = (phone ? cw * .47 : Math.min(ch * .43, cw * .3)) * (zoom[i] + (zoom[i + 1] - zoom[i]) * f - Math.sin(Math.PI * f) * Math.min(.7, far * .6));
+    const X = phone ? cw * .5 : cw * .7, Y = phone ? ch * .34 : ch * .5;
+    // Turn so that the eye point faces the viewer, north up, with a slight sway
+    const lon = Math.atan2(eye[0], eye[2]) + Math.sin(time * .3) * .05, lat = Math.asin(eye[1]) * .92;
+    const cl = Math.cos(lon), sl = Math.sin(lon), ct = Math.cos(lat), st = Math.sin(lat);
+    const turn = (p, h = 1) => { const x = p[0] * cl - p[2] * sl, z = p[0] * sl + p[2] * cl; return [X + x * R * h, Y - (p[1] * ct - z * st) * R * h, (p[1] * st + z * ct) * h]; };
+    const halo = gx.createRadialGradient(X, Y, R * .8, X, Y, R * 1.25);
+    halo.addColorStop(0, '#2a1a6e00'); halo.addColorStop(.4, '#4a35c066'); halo.addColorStop(1, '#4a35c000');
+    gx.fillStyle = halo; gx.fillRect(0, 0, cw, ch);
+    gx.fillStyle = '#0b0618'; gx.beginPath(); gx.arc(X, Y, R, 0, 7); gx.fill();
+    const size = Math.max(1.6, R / 150), sweep = time * .5;
+    for (let band = 0; band < 5; band++) {
+      gx.fillStyle = ['#3f3fae', '#5068e8', '#62a0ff', '#b79aff', '#ff8cc8'][band];
+      gx.beginPath();
+      for (const p of ground) {
+        const q = turn(p);
+        if (q[2] < .02 || q[0] < -4 || q[0] > cw + 4 || q[1] < -4 || q[1] > ch + 4) continue;
+        // Light washes over the land in slow waves around the current place
+        const d = Math.acos(Math.min(1, dot(p, eye))), l = q[2] * 2.2 + 1.1 * Math.sin(d * 16 - sweep * 5) * Math.exp(-d * 1.8) + 1.4 * Math.exp(-d * 5);
+        if (Math.max(0, Math.min(4, Math.floor(l))) === band) gx.rect(q[0] - size / 2, q[1] - size / 2, size, size);
+      }
+      gx.fill();
+    }
+    gx.lineCap = 'round';
+    for (let n = 0; n <= i; n++) {
+      const upto = n < i ? 1 : f, span = Math.acos(dot(cities[n], cities[n + 1])), steps = 60;
+      let last = null;
+      for (let k = 0; k <= steps * upto; k++) {
+        const g = k / steps, q = turn(slerp(cities[n], cities[n + 1], g), 1 + Math.sin(Math.PI * g) * Math.min(.3, span * .28));
+        const hidden = q[2] < 0 && Math.hypot(q[0] - X, q[1] - Y) < R;
+        if (last && !hidden) {
+          gx.strokeStyle = `hsl(${265 + g * 150} 100% 68% / ${n === i || n === i - 1 ? 1 : .45})`; gx.lineWidth = n === i ? 3.5 : 2;
+          gx.beginPath(); gx.moveTo(last[0], last[1]); gx.lineTo(q[0], q[1]); gx.stroke();
+        }
+        last = hidden ? null : q;
+      }
+      if (n === i && f > .02 && f < .98 && last) { gx.fillStyle = '#fff'; gx.shadowColor = '#ff9acb'; gx.shadowBlur = 22; gx.beginPath(); gx.arc(last[0], last[1], 5.5, 0, 7); gx.fill(); gx.shadowBlur = 0; }
+    }
+    cities.forEach((p, n) => {
+      if (n > where + .05) return;
+      const q = turn(p); if (q[2] < 0) return;
+      const now = n === Math.round(where);
+      gx.fillStyle = now ? '#fff' : '#ff9acb'; gx.beginPath(); gx.arc(q[0], q[1], now ? 6 : 3.5, 0, 7); gx.fill();
+      if (now) { const w = (time * .7) % 1; gx.strokeStyle = `rgba(255,255,255,${1 - w})`; gx.lineWidth = 2; gx.beginPath(); gx.arc(q[0], q[1], 6 + w * 30, 0, 7); gx.stroke(); }
+    });
+  };
+  const globeLoop = loop(globe, drawGlobe, 0);
+  const globeAgain = () => { if (paused) drawGlobe(globeLoop.clock); };
+  addEventListener('scroll', globeAgain, { passive: true });
+  new ResizeObserver(globeAgain).observe(globe);
+
+  // Publications take on a thin-film sheen under the pointer
+  for (const li of document.querySelectorAll('#publications .rows li')) li.addEventListener('pointermove', e => { const r = li.getBoundingClientRect(); li.style.setProperty('--mx', `${e.clientX - r.left}px`); li.style.setProperty('--my', `${e.clientY - r.top}px`); });
 
   // Project pictures lean towards the pointer
   if (!calm.matches) for (const card of document.querySelectorAll('.three article')) {
@@ -232,7 +360,7 @@
   }, { rootMargin: '0px 0px -8% 0px' });
   if (!calm.matches) {
     document.documentElement.classList.add('anim');
-    for (const [q, name] of [['main h2, .rows li, .interests, .facts > div, .plain li, .three article, .group li', 'rise']])
+    for (const [q, name] of [['main section:not(#journey) h2, .rows li, .interests, .facts > div, .plain li, .three article, .group li', 'rise']])
       for (const el of document.querySelectorAll(q)) { el.classList.add(name); reveal.observe(el); }
     const draws = [['burst', 'sweep'], ['spec', 'grow'], ['laser', 'sweep']];
     for (const [id, name] of draws) {
