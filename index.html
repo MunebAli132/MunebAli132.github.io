@@ -11,8 +11,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="progress" aria-hidden="true"></div>
 <a class="skip" href="#research">Skip to research</a>
 <header id="top" class="hero">
+  <canvas id="film" role="img" aria-label="A large soap bubble with slowly swirling rainbow colours, and smaller bubbles drifting around it."></canvas>
   <nav class="wide" aria-label="Main">
     <a href="#research">Research</a>
     <a href="#publications">Publications</a>
@@ -33,10 +35,10 @@
       <dt>Funding</dt><dd>French doctoral grant</dd>
     </dl>
   </div>
-  <figure class="film">
-    <canvas id="film" role="img" aria-label="Animated 3D surface covered in rounded nanoscale pillars. Bands of interference colour climb up and down them as the surface is scanned."></canvas>
-    <figcaption class="wide">Simulated white-light scan of a surface. The colours appear where the height matches the focus.</figcaption>
-  </figure>
+  <div class="wide note">
+    <p>A soap bubble is a thin film. Its colours come from interference, the same effect I use to measure materials.</p>
+    <button id="pause" type="button" aria-pressed="false">Pause animation</button>
+  </div>
 </header>
 
 <main>
