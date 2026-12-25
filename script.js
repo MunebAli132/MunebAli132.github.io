@@ -23,7 +23,7 @@
     requestAnimationFrame(tick);
   };
   const pause = document.getElementById('pause');
-  const label = () => { pause.textContent = paused ? 'Play animation' : 'Pause animation'; pause.setAttribute('aria-pressed', paused); };
+  const label = () => { pause.title = paused ? 'Play animation' : 'Pause animation'; pause.setAttribute('aria-label', pause.title); pause.setAttribute('aria-pressed', paused); };
   pause.addEventListener('click', () => { paused = !paused; label(); });
   label();
 
@@ -156,7 +156,7 @@
       if (film.width !== w || film.height !== h) { film.width = w; film.height = h; gl.viewport(0, 0, w, h); }
       const run = hero.offsetHeight - ch, at = run > 10 ? Math.min(1, Math.max(0, scrollY / run)) : 0;
       const goal = ease((at - .06) / .36) + ease((at - .56) / .32);
-      k = k < 0 ? goal : k + (goal - k) * .14;
+      k = k < 0 ? goal : k + (goal - k) * (paused ? 1 : .14);
       mouse.lx += (mouse.x - mouse.lx) * .06; mouse.ly += (mouse.y - mouse.ly) * .06;
       mouse.on += (mouse.aim - mouse.on) * .06; mouse.aim *= .992;
       // Pointer position on the sea plane
@@ -202,6 +202,25 @@
   const slerp = (a, b, f) => { const o = Math.acos(Math.min(1, dot(a, b))), s = Math.sin(o) || 1; return a.map((v, i) => (Math.sin((1 - f) * o) * v + Math.sin(f * o) * b[i]) / s); };
   const smooth = x => x * x * (3 - 2 * x);
   let where = calm.matches ? 6 : 0;
+  // City buttons: each one scrolls to its own stop
+  const chips = [...journey.querySelectorAll('.cities button')], prev = document.getElementById('prev'), next = document.getElementById('next');
+  let here = -1, bound = null;
+  const arrive = n => {
+    if (n === here) return;
+    here = n;
+    stops.forEach((li, i) => li.classList.toggle('on', i === n));
+    chips.forEach((b, i) => i === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+    prev.setAttribute('aria-disabled', n === 0); next.setAttribute('aria-disabled', n === 6);
+  };
+  const travel = n => {
+    bound = Math.max(0, Math.min(6, n));
+    const run = journey.offsetHeight - globe.clientHeight;
+    scrollTo({ top: journey.offsetTop + run * (bound / 6 + .03) / 1.06 });
+  };
+  chips.forEach((b, i) => b.addEventListener('click', () => travel(i)));
+  prev.addEventListener('click', () => travel((bound ?? here) - 1));
+  next.addEventListener('click', () => travel((bound ?? here) + 1));
+  addEventListener('scrollend', () => { bound = null; });
   const drawGlobe = time => {
     const cw = globe.clientWidth, ch = globe.clientHeight, s = Math.min(devicePixelRatio || 1, 1.75);
     if (globe.width !== Math.round(cw * s)|| globe.height !== Math.round(ch * s)) { globe.width = Math.round(cw * s); globe.height = Math.round(ch * s); }
@@ -213,7 +232,7 @@
     where += (goal - where) * (paused ? 1 : .16);
     const i = Math.min(5, Math.floor(where)), f = where - i, a = cities[i], b = cities[i + 1];
     const far = Math.acos(dot(a, b)), eye = slerp(a, b, f);
-    stops.forEach((li, n) => li.classList.toggle('on', n === Math.round(where)));
+    arrive(Math.round(where));
     const phone = cw <= 760, R = (phone ? cw * .47 : Math.min(ch * .43, cw * .3)) * (zoom[i] + (zoom[i + 1] - zoom[i]) * f - Math.sin(Math.PI * f) * Math.min(.7, far * .6));
     const X = phone ? cw * .5 : cw * .7, Y = phone ? ch * .34 : ch * .5;
     // Turn so that the eye point faces the viewer, north up, with a slight sway
@@ -369,8 +388,20 @@
       el.classList.add(name); look.observe(el.parentElement);
     }
   }
+  // Menu: mark the current section and keep it in view on small screens
+  const links = [...document.querySelectorAll('nav a:not(.home)')], parts = links.map(a => document.querySelector(a.hash));
+  let current = null;
+  const mark = () => {
+    const end = scrollY + innerHeight > root.scrollHeight - 4;
+    const now = end ? links.length - 1 : parts.reduce((f, el, i) => el.getBoundingClientRect().top < innerHeight * .4 ? i : f, -1);
+    if (now === current) return;
+    current = now;
+    links.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+    const nav = links[0].parentElement, a = links[now];
+    nav.scrollTo({ left: a ? a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2 : 0, behavior: calm.matches ? 'auto' : 'smooth' });
+  };
   const bar = document.querySelector('.progress');
-  const onScroll = () => { const d = document.documentElement; bar.style.transform = `scaleX(${d.scrollTop / Math.max(1, d.scrollHeight - d.clientHeight)})`; };
+  const onScroll = () => { mark(); const d = document.documentElement; bar.style.transform = `scaleX(${d.scrollTop / Math.max(1, d.scrollHeight - d.clientHeight)})`; };
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
   requestAnimationFrame(tick);

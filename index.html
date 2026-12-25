@@ -13,17 +13,22 @@
 <body>
 <div class="progress" aria-hidden="true"></div>
 <a class="skip" href="#research">Skip to research</a>
-<header id="top" class="hero">
-  <div class="stage">
-  <canvas id="film" role="img" aria-label="Thousands of points of light. They ripple like a sea of interfering waves, gather into a cube of coloured images, then spread into a rainbow spectrum as you scroll."></canvas>
-  <nav class="wide" aria-label="Main">
+<div class="bar">
+  <nav aria-label="Main">
+    <a href="#top" class="home">Muneeb Ali</a>
     <a href="#research">Research</a>
     <a href="#publications">Publications</a>
+    <a href="#journey">Journey</a>
     <a href="#education">Education</a>
     <a href="#experience">Experience</a>
     <a href="#projects">Projects</a>
     <a href="#contact">Contact</a>
   </nav>
+  <button id="pause" type="button" aria-label="Pause animation" title="Pause animation"><i></i></button>
+</div>
+<header id="top" class="hero">
+  <div class="stage">
+  <canvas id="film" role="img" aria-label="Thousands of points of light. They ripple like a sea of interfering waves, gather into a cube of coloured images, then spread into a rainbow spectrum as you scroll."></canvas>
   <div class="wide intro scene">
     <h1>Muneeb Ali</h1>
     <p class="role">PhD student in photonics at the University of Strasbourg</p>
@@ -36,7 +41,7 @@
   </div>
   <p class="wide cap scene">I record a surface in many colours of light at once.</p>
   <p class="wide cap high scene">Then every point on it becomes a spectrum.</p>
-  <div class="wide note"><p id="hint">Scroll to follow the light</p><button id="pause" type="button" aria-pressed="false">Pause animation</button></div>
+  <div class="wide note"><p id="hint">Scroll to follow the light</p><a class="skipto" href="#research">Skip to research</a></div>
   </div>
 </header>
 
@@ -89,12 +94,14 @@
       <ol>
       <li><h3>Sargodha</h3><p class="where">Pakistan</p><p>2015 to 2018. School, with physics and mathematics.</p></li>
       <li><h3>Budapest</h3><p class="where">Hungary</p><p>2019 to 2023. A BSc in electrical engineering, then data work at ExxonMobil and IBM-Kyndryl.</p></li>
-      <li><h3>Finland</h3><p class="where">University of Eastern Finland</p><p>The Erasmus Mundus master's begins with photonics, optics and colour science.</p></li>
+      <li><h3>Joensuu</h3><p class="where">Finland</p><p>The Erasmus Mundus master's begins at the University of Eastern Finland, with photonics, optics and colour science.</p></li>
       <li><h3>Ghent</h3><p class="where">Belgium</p><p>2024. Lighting science at KU Leuven, and a first research project on stray light.</p></li>
       <li><h3>Toyohashi</h3><p class="where">Japan</p><p>Extended reality, human perception and data science.</p></li>
       <li><h3>Saint-Étienne</h3><p class="where">France</p><p>2025. A master's thesis on lighting for people with low vision.</p></li>
       <li><h3>Strasbourg</h3><p class="where">France</p><p>2025 to now. A PhD in photonics at ICube.</p></li>
       </ol>
+      <div class="cities" role="group" aria-label="Choose a city"><button type="button">Sargodha</button><button type="button">Budapest</button><button type="button">Joensuu</button><button type="button">Ghent</button><button type="button">Toyohashi</button><button type="button">Saint-Étienne</button><button type="button">Strasbourg</button></div>
+      <p class="step"><button id="prev" type="button">Previous</button><button id="next" type="button">Next city</button> <a class="skipto" href="#education">Skip to education</a></p>
     </div>
   </div>
 </section>
