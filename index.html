@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muneeb Ali, PhD student in photonics</title>
+<meta name="description" content="Muneeb Ali is a PhD student in photonics at the ICube laboratory, University of Strasbourg, working on hyperspectral imaging and optical metrology.">
+<meta property="og:title" content="Muneeb Ali, PhD student in photonics">
+<meta property="og:description" content="Hyperspectral imaging and optical metrology at the ICube laboratory, University of Strasbourg.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#research">Skip to research</a>
+<header id="top" class="hero">
+  <nav class="wide" aria-label="Main">
+    <a href="#research">Research</a>
+    <a href="#publications">Publications</a>
+    <a href="#education">Education</a>
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="wide intro">
+    <div>
+      <h1>Muneeb Ali</h1>
+      <p class="role">PhD student in photonics at the University of Strasbourg</p>
+      <p class="links"><a class="btn" href="https://www.linkedin.com/in/muneeb-ali-58a23a172/">LinkedIn</a> <a class="btn line" href="https://github.com/MunebAli132">GitHub</a> <a class="btn line" href="https://physicsworld.com/author/muneeb-ali/">Physics World</a></p>
+    </div>
+    <dl>
+      <dt>Topic</dt><dd>Hyperspectral imaging for the analysis of materials</dd>
+      <dt>Laboratory</dt><dd>ICube, IPP team, University of Strasbourg and INSA Strasbourg</dd>
+      <dt>Funding</dt><dd>French doctoral grant</dd>
+    </dl>
+  </div>
+  <figure class="film">
+    <canvas id="film" role="img" aria-label="Animated 3D surface covered in rounded nanoscale pillars. Bands of interference colour climb up and down them as the surface is scanned."></canvas>
+    <figcaption class="wide">Simulated white-light scan of a surface. The colours appear where the height matches the focus.</figcaption>
+  </figure>
+</header>
+
+<main>
+<section id="research" class="wide">
+  <div class="split">
+    <div>
+      <h2>Research</h2>
+      <p>I work on optical microscopy that measures the shape and the colour of very small structures at the same time. The aim is to characterise materials, from thin films to nanostructured surfaces.</p>
+      <p>I am working on white-light interferometry. Scanning a sample through focus makes the light at each pixel flicker in a short burst. The position of the burst gives the surface height, and its Fourier transform gives the spectrum.</p>
+      <h3>What I work on</h3>
+      <ul class="plain">
+        <li>Multimodal optical microscopy and hyperspectral imaging</li>
+        <li>White-light interferometric systems for 3D surface and spectral analysis</li>
+        <li>AI-based processing of fast measurements from ultraviolet to infrared</li>
+        <li>Optical filtering and polarisation in functional nanostructures</li>
+      </ul>
+    </div>
+    <figure>
+      <h3>Signal at one pixel during a scan</h3>
+      <svg id="burst" class="wave" role="img" aria-label="Simulated interference signal: a burst of fringes that gets shorter as the light source gets broader."></svg>
+      <h3>Spectrum recovered from it</h3>
+      <svg id="spec" class="wave" role="img" aria-label="Simulated spectrum between 400 and 800 nanometres that widens with the light source."></svg>
+      <div class="ctl"><label for="band">Source width</label><input id="band" type="range" min="30" max="160" value="90"><output id="nm" for="band" aria-live="polite"></output></div>
+      <figcaption>Simulation. Broader light gives a shorter burst, which pins down height more precisely.</figcaption>
+    </figure>
+  </div>
+  <div class="interests">
+    <h3>Research interests</h3>
+    <ul><li>Photonics and electronics</li><li>Spectral imaging and optical metrology</li><li>Colour science and computer vision</li><li>Data analysis and AI</li></ul>
+  </div>
+</section>
+
+<section id="publications" class="tint">
+  <div class="wide">
+    <h2>Publications</h2>
+    <ol class="rows">
+      <li><span>2026</span><div><h3>Local spectroscopy and topographic analysis of thin films using white light interferometry</h3><p class="venue">SPIE Photonics Europe 2026</p><p>A Mirau interferometer with Fourier transform processing measures surface shape and spectral reflectance together, with an axial sensitivity of around one nanometre.</p><p><a href="https://doi.org/10.1117/12.3101726">Read the paper: 10.1117/12.3101726</a></p></div></li>
+      <li><span>2026</span><div><h3>Multimodal Optical Metrology of Thin Films using Hyperspectral Imaging</h3><p class="venue">HiFunMat, Innovative Materials for Health</p><p>A Linnik interferometer estimates film thickness from the spectrum, so it also works where the film has no step to measure.</p><p><a href="https://hifunmat.unistra.fr/research/summer-school-2022-1-1/">Event page</a></p></div></li>
+      <li><span>2026</span><div><h3>Fourier-Based White-Light Interferometric Microscopy for Surface Topography and Spectral Imaging</h3><p class="venue">Poster, Les Journées du Campus d'Illkirch 2026</p><p>Quantitative topography and spectral reflectance from one measurement over small areas, with a lateral resolution of a few micrometres.</p><p><a href="https://jci2026.sciencesconf.org/741535">Poster abstract</a></p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="education" class="wide">
+  <h2>Education</h2>
+  <ol class="rows">
+      <li><span>August 2025 to now</span><div><h3>PhD in photonics</h3><p>University of Strasbourg, ICube laboratory. Topic: hyperspectral imaging for the analysis of materials.</p></div></li>
+      <li><span>August 2023 to July 2025</span><div><h3>Erasmus Mundus MSc, Imaging and Lighting in Extended Reality</h3><p>University of Eastern Finland, KU Leuven, Toyohashi University of Technology and Jean Monnet University. Thesis: <cite>Simulation of Optimized Lighting for Low-Vision Individuals</cite>.</p></div></li>
+      <li><span>August 2019 to December 2022</span><div><h3>BSc in electrical engineering</h3><p>Budapest University of Technology and Economics. Final grade 4.76 out of 5.</p></div></li>
+      <li><span>2015 to 2018</span><div><h3>Higher secondary school certificate</h3><p>Comprehensive College Sargodha, Pakistan. Mathematics, physics, chemistry and English, grade A+.</p></div></li>
+  </ol>
+  <div class="facts">
+    <div><h3>Scholarships and grants</h3><p>French doctoral grant, University of Strasbourg, 2025</p><p>Erasmus Mundus Joint Master Degree scholarship, European Union, 2023</p><p>Stipendium Hungaricum scholarship, Hungary, 2019</p></div>
+    <div><h3>Skills</h3><p>Python, MATLAB, SQL, C, C++ and C#</p><p>Machine learning, scikit-learn, Pandas and NumPy</p><p>LabVIEW, VHDL, PLC and circuit design</p></div>
+    <div><h3>Languages</h3><p>Urdu, mother tongue</p><p>English</p><p>French, basic (A2)</p></div>
+  </div>
+</section>
+
+<section id="experience" class="wide">
+  <h2>Experience</h2>
+  <ol class="rows">
+      <li><span>February to August 2025</span><div><h3>Research intern, Hubert Curien Laboratory</h3><p>Saint-Étienne. Simulated lighting for people with low vision, measured it with a spectrophotometer and spectroradiometer, and ran perceptual studies to test it.</p></div></li>
+      <li><span>June to August 2024</span><div><h3>Research intern, KU Leuven</h3><p>Ghent. Analysed stray light in diode-array spectrometers, developed a correction matrix and automated the measurements in Python.</p></div></li>
+      <li><span>November 2022 to September 2023</span><div><h3>Data engineer, IBM-Kyndryl</h3><p>Budapest. Built and maintained data pipelines and data warehouses.</p></div></li>
+      <li><span>June to November 2022</span><div><h3>Data scientist intern, ExxonMobil</h3><p>Budapest. Automated data pipelines, brought databases together in MS SQL and visualised key figures in Tableau.</p></div></li>
+  </ol>
+</section>
+
+<section id="outreach" class="tint">
+  <div class="wide split top">
+    <div>
+      <h2>Science writing</h2>
+      <p>I write about new research for Physics World.</p>
+      <p><a href="https://physicsworld.com/a/seeing-the-invisible-with-a-new-approach-to-real-time-hyperspectral-imaging/">Seeing the invisible with a new approach to real-time hyperspectral imaging</a><br>December 2026</p>
+    </div>
+    <div>
+      <h2>Outreach</h2>
+      <ul class="plain">
+        <li>Science communicator at the Jardin des sciences, University of Strasbourg</li>
+        <li>Mentor to internship students in the laboratory</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="projects" class="wide">
+  <h2>Projects and laboratory work</h2>
+  <div class="three">
+    <article>
+      <div class="pic"><svg id="laser" role="img" aria-label="Detector signal from a 632.8 nanometre laser on a log scale: one tall line above a low floor of unwanted signal."></svg></div>
+      <h3>Stray light correction</h3>
+      <p>A spectrometer scatters some light onto the wrong pixels. At KU Leuven I measured that error and built a matrix to correct it. The chart is a 632.8 nm laser recorded in the project, on a log scale.</p>
+      <p><a href="https://github.com/MunebAli132/StrayLight_Correction_Matrix">Stray light code</a></p>
+    </article>
+    <article>
+      <div class="pic"><canvas id="cells" width="480" height="320" role="img" aria-label="Simulated microscope image of cells, with each detected cell filled in pink."></canvas></div>
+      <h3>Microscopy segmentation</h3>
+      <p>An app that separates objects from the background in microscope images, counts them and exports the mask. It uses a brightness threshold, set automatically or by hand. The picture is a simulation.</p>
+      <p><a href="https://github.com/MunebAli132/microscopy-segmentation">Microscopy code</a></p>
+    </article>
+    <article>
+      <div class="pic"><canvas id="classes" width="480" height="320" role="img" aria-label="Simulated classification map: three coloured regions with small bright nanoparticles scattered across them."></canvas></div>
+      <h3>Hyperspectral image classification</h3>
+      <p>Machine learning models trained on hyperspectral images to tell regions of a sample apart, identify different nanoparticles and recognise noise. The picture is a simulation.</p>
+    </article>
+  </div>
+  <div class="group">
+    <h3>Laboratory work</h3>
+    <ul>
+      <li><b>Quantum dot measurement</b><span>Excitation and emission properties, measured with a spectrometer</span></li>
+      <li><b>Spectrograph calibration</b><span>Xenon and mercury lamps, validated with a 632.8 nm He-Ne laser</span></li>
+      <li><b>Grating control</b><span>Diffraction of a 405 nm laser at different grating positions</span></li>
+      <li><b>CCD thermal noise</b><span>Detector signals recorded from 10°C down to -15°C</span></li>
+      <li><b>Colorimetry and photometry</b><span>Tristimulus values, colour temperature and luminous intensity</span></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer id="contact">
+  <div class="wide">
+    <h2>Contact</h2>
+    <p>For research questions or collaboration, send me a message on LinkedIn.</p>
+    <p class="links"><a class="btn" href="https://www.linkedin.com/in/muneeb-ali-58a23a172/">Message me on LinkedIn</a></p>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
