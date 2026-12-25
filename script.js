@@ -27,10 +27,10 @@
   pause.addEventListener('click', () => { paused = !paused; label(); });
   label();
 
-  // Hero: one cloud of light points that moves through three scenes as the page scrolls
+  // Hero: one cloud of light points that moves through three scenes on its own
   // 0 interfering waves, 1 hyperspectral cube (one slice per wavelength), 2 spectrum
   // The same cloud returns at the end of the page and spells a greeting
-  const film = document.getElementById('film'), hero = film.closest('.hero');
+  const film = document.getElementById('film');
   const root = document.documentElement;
   const gl = film.getContext('webgl', { antialias: false, alpha: false });
   const vert = `precision highp float;
@@ -73,14 +73,14 @@
     float ry = -.75 + t * .16 + look.x * .7, rx = .38 + look.y * .4;
     q.xz = mat2(cos(ry), sin(ry), -sin(ry), cos(ry)) * q.xz;
     q.yz = mat2(cos(rx), sin(rx), -sin(rx), cos(rx)) * q.yz;
-    vec3 cube = q * mix(1.3, .66, narrow) + vec3(mix(1.75, 0., narrow), mix(.05, .45, narrow), -5.2);
+    vec3 cube = q * mix(1.12, .5, narrow) + vec3(mix(asp * 1.8, 0., narrow), mix(-.35, -.85, narrow), -5.2);
     vec3 cCube = spectral(w) * min(glow, 1.) * .72;
 
     // Scene 2: the spectrum
     float v = clamp(w + (b.x - .5) / 26., 0., 1.);
     float top = peaks(v), lift = m.z * .35 * exp(-pow((v - .5 - look.x * .5) / .05, 2.));
     float up = 1. - b.z * b.z;
-    vec3 spec = vec3((v - .5) * 2.1 * 5.2 * asp / 1.35, -2.75 + (top + lift) * 3.05 * up, -5.2 + (b.y - .5) * 1.4);
+    vec3 spec = vec3((v - .5) * 2.1 * 5.2 * asp / 1.35, mix(-2.2, -1.55, narrow) + (top + lift) * mix(2.2, 1.45, narrow) * up, -5.2 + (b.y - .5) * 1.4);
     vec3 cSpec = spectral(v) * (.16 + .8 * pow(up, 5.));
 
     // Each point leaves at its own moment and swirls on the way
@@ -109,7 +109,7 @@
   }`;
   const frag = `precision mediump float; varying vec3 col;
   void main() { vec2 d = gl_PointCoord - .5; float r = dot(d, d) * 4.; if (r > 1.) discard; gl_FragColor = vec4(col * (1. - r) * (1. - r) * 1.5, 1.); }`;
-  const scenes = [...document.querySelectorAll('.scene')], hint = document.getElementById('hint');
+  const caps = [...document.querySelectorAll('.caps p')];
   const show = (el, o) => { o = Math.max(0, Math.min(1, o)); el.style.opacity = o; el.style.visibility = o ? 'visible' : 'hidden'; };
   const startFilm = () => {
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -148,15 +148,14 @@
     const at = n => gl.getUniformLocation(pr, n), u = { t: at('t'), k: at('k'), f: at('f'), asp: at('asp'), px: at('px'), m: at('m'), look: at('look') };
     const mouse = { x: 0, y: 0, lx: 0, ly: 0, on: 0, aim: 0 };
     const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-    let k = -1;
+    // Seconds: waves, to the cube at 6, to the spectrum at 15, back to the waves at 24
+    const sceneAt = s => { s %= 27; return ease((s - 6) / 3) + ease((s - 15) / 3) - 2 * ease((s - 24) / 3); };
     const draw = time => {
       const cw = film.clientWidth, ch = film.clientHeight, s = Math.min(devicePixelRatio || 1, 2) * quality;
       const end = film.parentElement === finale;
       const w = Math.round(cw * s), h = Math.round(ch * s);
       if (film.width !== w || film.height !== h) { film.width = w; film.height = h; gl.viewport(0, 0, w, h); }
-      const run = hero.offsetHeight - ch, at = run > 10 ? Math.min(1, Math.max(0, scrollY / run)) : 0;
-      const goal = ease((at - .06) / .36) + ease((at - .56) / .32);
-      k = k < 0 ? goal : k + (goal - k) * (paused ? 1 : .14);
+      const k = sceneAt(time);
       mouse.lx += (mouse.x - mouse.lx) * .06; mouse.ly += (mouse.y - mouse.ly) * .06;
       mouse.on += (mouse.aim - mouse.on) * .06; mouse.aim *= .992;
       // Pointer position on the sea plane
@@ -169,7 +168,7 @@
       gl.uniform1f(u.f, end ? Math.min(1, Math.max(0, (innerHeight - box.top) / innerHeight * 1.35 - .3)) : -1);
       gl.drawArrays(gl.POINTS, 0, count);
       if (end) return;
-      show(scenes[0], 1 - k * 2.6); show(scenes[1], 1.7 - Math.abs(k - 1) * 3.4); show(scenes[2], (k - 1.6) * 3.4); show(hint, 1 - k * 4);
+      caps.forEach((p, i) => show(p, 1.7 - Math.abs(k - i) * 3.4));
     };
     addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = 1 - e.clientY / innerHeight * 2; mouse.aim = 1; }, { passive: true });
     const it = loop(film, draw, 0);
@@ -186,7 +185,7 @@
   if (calm.matches) root.classList.add('still');
   if (!gl || !startFilm()) { film.hidden = true; root.classList.add('still', 'flat'); }
 
-  // Journey: a globe of light points that turns to each city as the page scrolls
+  // Journey: a globe of light points that tours the cities on its own once it is in view
   const globe = document.getElementById('globe'), gx = globe.getContext('2d'), journey = document.getElementById('journey');
   const stops = [...journey.querySelectorAll('li')];
   const rad = Math.PI / 180;
@@ -202,9 +201,9 @@
   const slerp = (a, b, f) => { const o = Math.acos(Math.min(1, dot(a, b))), s = Math.sin(o) || 1; return a.map((v, i) => (Math.sin((1 - f) * o) * v + Math.sin(f * o) * b[i]) / s); };
   const smooth = x => x * x * (3 - 2 * x);
   let where = calm.matches ? 6 : 0;
-  // City buttons: each one scrolls to its own stop
+  // City buttons: choosing one stops the tour and turns the globe there
   const chips = [...journey.querySelectorAll('.cities button')], prev = document.getElementById('prev'), next = document.getElementById('next');
-  let here = -1, bound = null;
+  let here = -1, touring = !calm.matches, inView = false, clock = 0, trip = null, rested = 0;
   const arrive = n => {
     if (n === here) return;
     here = n;
@@ -213,26 +212,30 @@
     prev.setAttribute('aria-disabled', n === 0); next.setAttribute('aria-disabled', n === 6);
   };
   const travel = n => {
-    bound = Math.max(0, Math.min(6, n));
-    const run = journey.offsetHeight - globe.clientHeight;
-    scrollTo({ top: journey.offsetTop + run * (bound / 6 + .03) / 1.06 });
+    n = Math.max(0, Math.min(6, n));
+    if (n === here) return;
+    trip = { from: where, to: n, start: clock, time: 1.5 + .25 * Math.abs(n - where) };
+    arrive(n);
+    if (paused) { where = n; trip = null; drawGlobe(clock); }
   };
-  chips.forEach((b, i) => b.addEventListener('click', () => travel(i)));
-  prev.addEventListener('click', () => travel((bound ?? here) - 1));
-  next.addEventListener('click', () => travel((bound ?? here) + 1));
-  addEventListener('scrollend', () => { bound = null; });
+  const choose = n => { touring = false; travel(n); };
+  chips.forEach((b, i) => b.addEventListener('click', () => choose(i)));
+  prev.addEventListener('click', () => choose(here - 1));
+  next.addEventListener('click', () => choose(here + 1));
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; rested = clock; }, { threshold: .6 }).observe(globe);
   const drawGlobe = time => {
     const cw = globe.clientWidth, ch = globe.clientHeight, s = Math.min(devicePixelRatio || 1, 1.75);
     if (globe.width !== Math.round(cw * s)|| globe.height !== Math.round(ch * s)) { globe.width = Math.round(cw * s); globe.height = Math.round(ch * s); }
     gx.setTransform(s, 0, 0, s, 0, 0);
     gx.clearRect(0, 0, cw, ch);
-    const run = journey.offsetHeight - ch, at = calm.matches || run < 10 ? 6 : Math.min(1, Math.max(0, -journey.getBoundingClientRect().top / run * 1.06 - .03)) * 6;
-    // Rest at each city, travel in between
-    const rest = Math.min(5, Math.floor(at)), goal = rest + smooth(Math.min(1, Math.max(0, (at - rest - .22) / .56)));
-    where += (goal - where) * (paused ? 1 : .16);
+    clock = time;
+    if (trip) {
+      const g = Math.min(1, (time - trip.start) / trip.time);
+      where = trip.from + (trip.to - trip.from) * smooth(g);
+      if (g === 1) { trip = null; rested = time; }
+    } else if (touring && inView && time - rested > 3.5) travel(here + 1);
     const i = Math.min(5, Math.floor(where)), f = where - i, a = cities[i], b = cities[i + 1];
     const far = Math.acos(dot(a, b)), eye = slerp(a, b, f);
-    arrive(Math.round(where));
     const phone = cw <= 760, R = (phone ? cw * .47 : Math.min(ch * .43, cw * .3)) * (zoom[i] + (zoom[i + 1] - zoom[i]) * f - Math.sin(Math.PI * f) * Math.min(.7, far * .6));
     const X = phone ? cw * .5 : cw * .7, Y = phone ? ch * .34 : ch * .5;
     // Turn so that the eye point faces the viewer, north up, with a slight sway
@@ -279,9 +282,9 @@
       if (now) { const w = (time * .7) % 1; gx.strokeStyle = `rgba(255,255,255,${1 - w})`; gx.lineWidth = 2; gx.beginPath(); gx.arc(q[0], q[1], 6 + w * 30, 0, 7); gx.stroke(); }
     });
   };
+  arrive(where);
   const globeLoop = loop(globe, drawGlobe, 0);
   const globeAgain = () => { if (paused) drawGlobe(globeLoop.clock); };
-  addEventListener('scroll', globeAgain, { passive: true });
   new ResizeObserver(globeAgain).observe(globe);
 
   // Publications take on a thin-film sheen under the pointer

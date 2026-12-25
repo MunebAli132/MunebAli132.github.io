@@ -46,25 +46,22 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:12px 24px}
 dt{color:var(--soft)}
 dd{font-weight:600;line-height:1.45}
 .hero{background:#07030c;color:#fff;--ink:#fff;--bg:#07030c;--soft:#cbb6d4}
-.hero{height:230vh}
-.stage{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;display:flex;flex-direction:column}
+.stage{position:relative;height:92vh;height:92svh;min-height:560px;overflow:hidden;display:flex;flex-direction:column}
 .stage>*{position:relative;z-index:1}
 #film{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.still .hero{height:auto}
-.still .cap,.still #hint{display:none}
 .flat .stage{background:linear-gradient(180deg,#07030c 45%,#3b1a8f 58%,#1f6fd6 68%,#1fae8e 77%,#d9b52a 86%,#c9341f)}
 .hero .intro{display:flex;flex-direction:column;flex:1;align-items:flex-start;padding-block:calc(56px + clamp(20px,5vh,64px)) 8px}
 .hero h1{font-size:clamp(54px,13.2vw,190px);line-height:.9;letter-spacing:-.045em;font-weight:800;margin-left:-.05em}
 .hero .role{margin-top:20px;max-width:26em}
 .hero dl{display:flex;flex-wrap:wrap;gap:12px clamp(24px,4vw,64px);margin-top:auto;width:100%}
 .hero dl div{flex:1 1 240px;max-width:360px}
-.hero dl,.hero .role,.note p,.cap{text-shadow:0 0 14px #07030c,0 0 4px #07030c}
+.hero dl,.hero .role,.note p{text-shadow:0 0 14px #07030c,0 0 4px #07030c}
 .hero dt{color:#e4d8ea}
 .hero .line,footer .line{background:#07030c99;color:#fff}
-.cap{position:absolute!important;left:0;right:0;bottom:15vh;font-size:clamp(32px,5vw,68px);line-height:1.08;letter-spacing:-.03em;font-weight:750;text-wrap:balance;padding-right:max(48px,34vw);visibility:hidden}
-.cap{max-width:1288px;margin-inline:auto}
-.cap.high{bottom:auto;top:clamp(76px,13vh,130px)}
-.note .skipto{margin-left:auto}
+.caps{display:grid;font-size:clamp(17px,1.6vw,21px);font-weight:600;color:#fff}
+.caps p{grid-area:1/1;visibility:hidden}
+.caps p:first-child{visibility:visible}
+.note .skipto{flex:none;margin-left:auto}
 .note{display:flex;gap:16px;align-items:center;justify-content:space-between;padding-block:12px 20px;font-size:15px;color:#e4d8ea}
 button{font:inherit;min-height:44px;padding:0 16px;border:1px solid #a98fb5;border-radius:4px;background:#140819;color:#fff;cursor:pointer}
 button:hover{text-decoration:underline}
@@ -124,8 +121,8 @@ footer{scroll-margin-top:-48px;position:relative;overflow:hidden;background:#070
 #finale,#finale #film{position:absolute;inset:0;width:100%;height:100%}
 footer .wide{position:relative;z-index:1}
 .still footer{min-height:0}
-#journey{height:270vh;scroll-margin-top:-48px;padding:0;background:#07030c;color:#fff}
-.pin{position:sticky;top:0;height:100vh;height:100svh;min-height:540px;overflow:hidden;display:flex;align-items:center}
+#journey{scroll-margin-top:-48px;padding:0;background:#07030c;color:#fff}
+.pin{position:relative;height:92vh;height:92svh;min-height:540px;overflow:hidden;display:flex;align-items:center}
 #globe{position:absolute;inset:0;width:100%;height:100%}
 .pin .wide{position:relative}
 .pin h2{font-size:20px;letter-spacing:0;font-weight:600;color:#e4d8ea;margin-bottom:14px}
@@ -138,11 +135,9 @@ footer .wide{position:relative;z-index:1}
 .cities button,.step button{background:#07030ccc;border-color:#6d5a86;font-size:16px;padding:0 14px}
 .cities button[aria-current]{background:#fff;color:#07030c;border-color:#fff;font-weight:650}
 .step{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:16px}
-.step a{margin-left:8px}
 button[aria-disabled=true]{opacity:.45;cursor:default;text-decoration:none}
 .still .cities,.still .step button{display:none}
-.still #journey{height:auto}
-.still .pin{position:relative;height:auto;padding-block:64px}
+.still .pin{height:auto;padding-block:64px}
 .still .pin ol{gap:24px}
 .still .pin li{grid-area:auto;opacity:1;visibility:visible;transform:none}
 .still .pin h3{font-size:26px;letter-spacing:-.01em}
@@ -159,7 +154,7 @@ footer .btn.line{background:#07030c99;color:#fff}
 @media(max-width:760px){
  .pin{align-items:flex-end;padding-bottom:max(16px,3vh)}
  .cities{display:none}
- .step{margin-top:14px}.step a{margin-left:auto}
+ .step{margin-top:14px}
  nav a{padding:0 10px;font-size:16px}
  .home{margin-right:0}
  .pin ol{max-width:none}
@@ -167,9 +162,6 @@ footer .btn.line{background:#07030c99;color:#fff}
  .hero dl{gap:8px}
  .hero dl div{flex:1 1 100%;max-width:none;display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:15px}
  .hero .links{gap:8px}.hero .btn{padding:0 14px;font-size:16px}
- .cap{bottom:13vh}
- .cap.high{top:112px}
- .cap{padding-right:16px}
 }
 @media(prefers-reduced-motion:reduce){.hero *{animation:none!important}html{scroll-behavior:auto}}
-@media print{#journey,footer{height:auto;min-height:0}.pin{position:static;height:auto}.pin li{grid-area:auto;opacity:1;visibility:visible}.rise,.sweep,.grow{opacity:1!important;transform:none!important;clip-path:none!important}.progress,.bar{display:none}}
+@media print{#journey,footer{height:auto;min-height:0}.pin{height:auto}.pin li{grid-area:auto;opacity:1;visibility:visible}.rise,.sweep,.grow{opacity:1!important;transform:none!important;clip-path:none!important}.progress,.bar{display:none}}
