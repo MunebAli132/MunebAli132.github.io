@@ -1,16 +1,4 @@
 {
-  // White-light interference colours for each optical path difference, 0 to 3000 nm
-  const lobe = (x, m, a, b) => Math.exp(-.5 * ((x - m) / (x < m ? a : b)) ** 2);
-  const light = Array.from({ length: 61 }, (_, i) => 400 + i * 5).map(l => [l,
-    1.056 * lobe(l, 599.8, 37.9, 31) + .362 * lobe(l, 442, 16, 26.7) - .065 * lobe(l, 501.1, 20.4, 26.2),
-    .821 * lobe(l, 568.8, 46.9, 40.5) + .286 * lobe(l, 530.9, 16.3, 31.1),
-    1.217 * lobe(l, 437, 11.8, 36) + .681 * lobe(l, 459, 26, 13.8)]);
-  const toRgb = ([x, y, z]) => [3.2406 * x - 1.5372 * y - .4986 * z, -.9689 * x + 1.8758 * y + .0415 * z, .0557 * x - .204 * y + 1.057 * z];
-  const sum = f => light.reduce((a, [l, x, y, z]) => { const k = f(l); return [a[0] + k * x, a[1] + k * y, a[2] + k * z]; }, [0, 0, 0]);
-  const white = toRgb(sum(() => 1));
-  const table = Array.from({ length: 3001 }, (_, d) =>
-    toRgb(sum(l => .5 - .5 * Math.cos(2 * Math.PI * d / l))).map((v, i) => 255 * Math.min(1, Math.max(0, v / white[i])) ** (1 / 2.2) * .84 + 22));
-
   // Motion: one switch for the whole page
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = calm.matches;
@@ -25,7 +13,7 @@
   let before = 0, slow = 0, quality = 1;
   const tick = now => {
     const dt = Math.min(.1, (now - before) / 1000); before = now;
-    // Lower the bubble resolution on devices that cannot keep up
+    // Lower the resolution of the opening scene on devices that cannot keep up
     slow = dt > .045 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 25 && quality > .4) { quality *= .75; slow = 0; }
     if (!paused) for (const it of loops) if (it.seen) {
@@ -39,90 +27,125 @@
   pause.addEventListener('click', () => { paused = !paused; label(); });
   label();
 
-  // Hero: soap bubbles, coloured by thin-film interference
-  const film = document.getElementById('film');
+  // Hero: one cloud of light points that moves through three scenes as the page scrolls
+  // 0 interfering waves, 1 hyperspectral cube (one slice per wavelength), 2 spectrum
+  const film = document.getElementById('film'), hero = film.closest('.hero');
+  const root = document.documentElement;
   const gl = film.getContext('webgl', { antialias: false, alpha: false });
-  const frag = `precision highp float;
-  uniform vec2 res; uniform float t; uniform vec3 B[7]; uniform vec3 P; uniform sampler2D lut;
-  float hash(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-  float noise(vec3 x) {
-    vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
-    return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
-      mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+  const vert = `precision highp float;
+  attribute vec4 a; // image x, image y, slice, random
+  attribute vec3 b; // three more random numbers
+  uniform float t, k, asp, px; uniform vec3 m; uniform vec2 look;
+  varying vec3 col;
+  vec3 spectral(float w) { // 0 violet to 1 red
+    vec3 c = clamp(vec3(1.6 - abs(w - .86) * 4.2, 1.35 - abs(w - .54) * 3.6, 1.35 - abs(w - .2) * 3.7), 0., 1.);
+    c.r += .55 * clamp(1. - w * 5.5, 0., 1.);
+    c = c * c * .85 + c * .15; return mix(c, vec3(dot(c, vec3(.33))), .1);
   }
-  float fbm(vec3 p) { return .55 * noise(p) + .28 * noise(p * 2.1 + 3.) + .14 * noise(p * 4.3 + 7.); }
-  vec3 colour(float nm) { vec3 c = texture2D(lut, vec2(clamp(nm, 0., 2990.) / 3000., .5)).rgb; return c * c; }
-  float thickness(vec3 q, float seed) { // nanometres: thin at the top, thicker where the film drains to
-    float a = t * .1 + q.y * .9; q.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * q.xz;
-    vec3 w = q * vec3(1.3, 2.1, 1.3) + seed;
-    float n = fbm(w + vec3(0., t * .07, 0.));
-    float m = fbm(w * 1.4 + 3.2 * n - vec3(t * .05));
-    return 360. - 210. * q.y + 760. * (m - .47);
-  }
-  vec3 bubble(vec2 p, vec3 b, float seed) {
-    vec2 d = (p - b.xy) / b.z; float r = length(d);
-    if (r > 1.) return vec3(0.);
-    vec3 n = vec3(d, sqrt(1. - r * r));
-    float inside = sqrt(1. - (1. - n.z * n.z) / 1.77);
-    float wave = P.z * 150. * sin(length(p - P.xy) / b.z * 22. - t * 7.) * exp(-3. * length(p - P.xy) / b.z);
-    vec3 front = colour(2.66 * (thickness(n, seed) + wave) * inside);
-    vec3 back = colour(2.66 * thickness(vec3(n.xy, -n.z), seed) * inside);
-    float rim = pow(1. - n.z, 1.7), ang = atan(d.y, d.x);
-    float key = smoothstep(.55, .62, r) * smoothstep(.88, .8, r) * smoothstep(1.75, 1.85, ang) * smoothstep(2.75, 2.6, ang);
-    float low = smoothstep(.66, .72, r) * smoothstep(.9, .84, r) * smoothstep(-1.25, -1.15, ang) * smoothstep(-.45, -.6, ang);
-    float glow = .5 + .5 * dot(n, normalize(vec3(-.5, .6, .6)));
-    vec3 c = front * (.1 + .3 * glow * glow + 1.05 * rim) + back * .1 + (front * .8 + .3) * key + (front * .7 + .12) * low;
-    return c * smoothstep(1., 1. - 2.5 / b.z, r);
+  float disc(vec2 p, vec2 q, float r) { return 1. - smoothstep(r, r + .03, length(p - q)); }
+  float peaks(float w) {
+    return .16 + .5 * exp(-pow((w - .2) / .07, 2.)) * (1. + .2 * sin(t * .9)) + .92 * exp(-pow((w - .48) / .09, 2.)) * (1. + .12 * sin(t * .7 + 2.))
+      + .68 * exp(-pow((w - .76) / .06, 2.)) * (1. + .2 * sin(t * .8 + 4.)) + .05 * sin(w * 40. + t);
   }
   void main() {
-    vec2 p = gl_FragCoord.xy; vec3 c = vec3(.0065, .0024, .0095);
-    float halo = length(p - B[0].xy) / B[0].z;
-    c += vec3(.05, .012, .075) * exp(-1.9 * max(0., halo - .75));
-    for (int i = 0; i < 7; i++) c += bubble(p, B[i], float(i) * 4.7);
-    gl_FragColor = vec4(pow(min(c, 1.), vec3(.4545)), 1.);
+    float narrow = step(asp, 1.);
+    // Scene 0: a sea of waves from two sources, plus one that follows the pointer
+    float near = 1.1 + 21. * pow(b.y, 1.75);
+    vec3 sea = vec3((b.x - .5) * (near * asp * 1.75 + 3.), 0., -near);
+    float d1 = length(sea.xz - vec2(-2.6, -8.)), d2 = length(sea.xz - vec2(3.4, -6.4)), d3 = length(sea.xz - m.xy);
+    float wave = .5 * sin(d1 * 2.5 - t * 1.9) + .5 * sin(d2 * 2.5 - t * 1.9);
+    float touch = m.z * sin(d3 * 3.4 - t * 5.) * exp(-d3 * .42);
+    float hgt = wave + 1.5 * touch;
+    sea.y = -1.45 + hgt * .27;
+    float crest = smoothstep(-.5, 1.05, hgt);
+    vec3 cSea = mix(vec3(.12, .04, .5), vec3(.04, .42, 1.), smoothstep(-.9, .15, hgt));
+    cSea = mix(cSea, vec3(1., .16, .55), smoothstep(.1, .7, hgt));
+    cSea = mix(cSea, vec3(1., .78, .42), smoothstep(.7, 1.3, hgt));
+    cSea *= (.12 + .8 * crest) * smoothstep(23., 8., near) * smoothstep(mix(1.7, 2.6, narrow), mix(4.4, 7., narrow), near);
+
+    // Scene 1: the cube
+    float w = a.z;
+    vec3 q = vec3((a.xy - .5) * 2.3, (w - .5) * (2.9 + .5 * sin(t * .6)));
+    float glow = .1 + disc(a.xy, vec2(.3, .68), .17) * exp(-pow((w - .2) / .13, 2.)) + disc(a.xy, vec2(.68, .6), .2) * exp(-pow((w - .52) / .14, 2.))
+      + disc(a.xy, vec2(.45, .28), .19) * exp(-pow((w - .8) / .13, 2.)) + .55 * step(.985, max(abs(a.x - .5), abs(a.y - .5)) * 2.);
+    float ry = -.75 + t * .16 + look.x * .7, rx = .38 + look.y * .4;
+    q.xz = mat2(cos(ry), sin(ry), -sin(ry), cos(ry)) * q.xz;
+    q.yz = mat2(cos(rx), sin(rx), -sin(rx), cos(rx)) * q.yz;
+    vec3 cube = q * mix(1.3, .66, narrow) + vec3(mix(1.75, 0., narrow), mix(.05, .45, narrow), -5.2);
+    vec3 cCube = spectral(w) * min(glow, 1.) * .72;
+
+    // Scene 2: the spectrum
+    float v = clamp(w + (b.x - .5) / 26., 0., 1.);
+    float top = peaks(v), lift = m.z * .35 * exp(-pow((v - .5 - look.x * .5) / .05, 2.));
+    float up = 1. - b.z * b.z;
+    vec3 spec = vec3((v - .5) * 2.1 * 5.2 * asp / 1.35, -2.75 + (top + lift) * 3.05 * up, -5.2 + (b.y - .5) * 1.4);
+    vec3 cSpec = spectral(v) * (.16 + .8 * pow(up, 5.));
+
+    // Each point leaves at its own moment and swirls on the way
+    float s1 = smoothstep(0., 1., clamp(k * 1.6 - a.w * .6, 0., 1.)), s2 = smoothstep(0., 1., clamp((k - 1.) * 1.6 - a.w * .6, 0., 1.));
+    vec3 p = mix(mix(sea, cube, s1), spec, s2);
+    float fly = 4. * (s1 * (1. - s1) + s2 * (1. - s2));
+    p += fly * .75 * vec3(sin(a.w * 40. + t + p.y * 2.), cos(b.x * 40. + t * .8 + p.x * 2.), sin(b.y * 40. + p.x));
+    col = mix(mix(cSea, cCube, s1), cSpec, s2) * (1. - .45 * fly);
+    float depth = max(.3, -p.z);
+    gl_Position = vec4(p.x * 1.35 / asp, p.y * 1.35 + .06 * depth, 0., depth);
+    float size = mix(mix(.036, .03, s1), .034, s2);
+    gl_PointSize = clamp(size * px / depth, 1.3, px * .022);
   }`;
+  const frag = `precision mediump float; varying vec3 col;
+  void main() { vec2 d = gl_PointCoord - .5; float r = dot(d, d) * 4.; if (r > 1.) discard; gl_FragColor = vec4(col * (1. - r) * (1. - r) * 1.5, 1.); }`;
+  const scenes = [...document.querySelectorAll('.scene')], hint = document.getElementById('hint');
+  const show = (el, o) => { o = Math.max(0, Math.min(1, o)); el.style.opacity = o; el.style.visibility = o ? 'visible' : 'hidden'; };
   const startFilm = () => {
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const pr = gl.createProgram();
-    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }'));
-    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, frag));
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, vert)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, frag));
     gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
     gl.useProgram(pr);
+    const side = innerWidth < 760 ? 38 : 56, slices = 26, count = side * side * slices, data = new Float32Array(count * 7);
+    for (let i = 0; i < count; i++) data.set([(i % side) / (side - 1), (Math.floor(i / side) % side) / (side - 1), Math.floor(i / side / side) / (slices - 1), Math.random(), Math.random(), Math.random(), Math.random()], i * 7);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a');
-    gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
-    const lut = new Uint8Array(1024 * 4);
-    for (let i = 0; i < 1024; i++) lut.set([...table[Math.round(i / 1023 * 3000)], 255], i * 4);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, lut);
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    const at = n => gl.getUniformLocation(pr, n), uRes = at('res'), uT = at('t'), uB = at('B[0]'), uP = at('P');
-    // Small bubbles: offset from the big one in its radii, size, drift phase
-    const small = [[-.98, .84, .12, 0], [-.93, -.9, .15, 2], [1.05, .82, .09, 4], [-.66, -1.12, .06, 1], [1.02, -.84, .13, 3], [-.72, 1.1, .05, 5]];
-    const foot = document.querySelector('.note p');
-    const mouse = { x: 0, y: 0, z: 0, aim: 0 };
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    for (const [name, size, from] of [['a', 4, 0], ['b', 3, 16]]) { const at = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, size, gl.FLOAT, false, 28, from); }
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(.027, .012, .047, 1);
+    const at = n => gl.getUniformLocation(pr, n), u = { t: at('t'), k: at('k'), asp: at('asp'), px: at('px'), m: at('m'), look: at('look') };
+    const mouse = { x: 0, y: 0, lx: 0, ly: 0, on: 0, aim: 0 };
+    const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    let k = -1;
     const draw = time => {
-      const cw = film.clientWidth, ch = film.clientHeight, s = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(1.6e6 / (cw * ch))) * quality;
+      const cw = film.clientWidth, ch = film.clientHeight, s = Math.min(devicePixelRatio || 1, 2) * quality;
       const w = Math.round(cw * s), h = Math.round(ch * s);
       if (film.width !== w || film.height !== h) { film.width = w; film.height = h; gl.viewport(0, 0, w, h); }
-      const phone = cw <= 760, R = phone ? Math.min(cw * .41, 175) : Math.min(ch * .4, cw * .235);
-      const X = phone ? cw * .54 : cw * .745, Y = phone ? foot.offsetTop + foot.parentElement.offsetTop - 34 - R : ch * .49;
-      const put = (x, y, r) => [x * s, (ch - y) * s, r * s];
-      const list = [...put(X, Y + Math.sin(time * .5) * R * .025, R)];
-      for (const [x, y, r, k] of small) list.push(...put(X + (x * (phone ? .92 : 1) + Math.sin(time * .23 + k) * .06) * R, Y - (y + Math.sin(time * .31 + k * 2) * .09) * R, r * R));
-      mouse.z += (mouse.aim - mouse.z) * .08; mouse.aim *= .985;
-      gl.uniform2f(uRes, w, h); gl.uniform1f(uT, time + 12); gl.uniform3fv(uB, list); gl.uniform3f(uP, mouse.x * s, (ch - mouse.y) * s, mouse.z);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const run = hero.offsetHeight - ch, at = run > 10 ? Math.min(1, Math.max(0, scrollY / run)) : 0;
+      const goal = ease((at - .06) / .36) + ease((at - .56) / .32);
+      k = k < 0 ? goal : k + (goal - k) * .14;
+      mouse.lx += (mouse.x - mouse.lx) * .06; mouse.ly += (mouse.y - mouse.ly) * .06;
+      mouse.on += (mouse.aim - mouse.on) * .06; mouse.aim *= .992;
+      // Pointer position on the sea plane
+      const up = Math.min(-.12, mouse.ly - .06), z = Math.min(16, 1.45 * 1.35 / -up);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(u.t, time + 20); gl.uniform1f(u.k, k); gl.uniform1f(u.asp, w / h); gl.uniform1f(u.px, h);
+      gl.uniform3f(u.m, mouse.lx * z * (w / h) / 1.35, -z, mouse.on); gl.uniform2f(u.look, mouse.lx, mouse.ly);
+      gl.drawArrays(gl.POINTS, 0, count);
+      show(scenes[0], 1 - k * 2.6); show(scenes[1], 1.7 - Math.abs(k - 1) * 3.4); show(scenes[2], (k - 1.6) * 3.4); show(hint, 1 - k * 4);
     };
-    const hero = film.parentElement;
-    hero.addEventListener('pointermove', e => { const b = film.getBoundingClientRect(); mouse.x = e.clientX - b.left; mouse.y = e.clientY - b.top; mouse.aim = 1; });
-    const it = loop(film, draw, 30);
-    new ResizeObserver(() => draw(it.clock)).observe(film);
+    addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = 1 - e.clientY / innerHeight * 2; mouse.aim = 1; }, { passive: true });
+    const it = loop(film, draw, 0);
+    const again = () => { if (paused) draw(it.clock); };
+    addEventListener('scroll', again, { passive: true });
+    new ResizeObserver(again).observe(film);
     return true;
   };
-  if (!gl || !startFilm()) { film.hidden = true; film.parentElement.classList.add('flat'); }
+  if (calm.matches) root.classList.add('still');
+  if (!gl || !startFilm()) { film.hidden = true; root.classList.add('still', 'flat'); }
+
+  // Project pictures lean towards the pointer
+  if (!calm.matches) for (const card of document.querySelectorAll('.three article')) {
+    const pic = card.querySelector('.pic');
+    card.addEventListener('pointermove', e => { const r = card.getBoundingClientRect(); pic.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - .5) * 16}deg`); pic.style.setProperty('--rx', `${(.5 - (e.clientY - r.top) / r.height) * 12}deg`); });
+    card.addEventListener('pointerleave', () => { pic.style.removeProperty('--rx'); pic.style.removeProperty('--ry'); });
+  }
 
   // White-light interference: simulated scan signal and its spectrum
   const burst = document.getElementById('burst'), spec = document.getElementById('spec');

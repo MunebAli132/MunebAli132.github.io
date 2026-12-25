@@ -36,21 +36,36 @@ p+.links{margin-top:24px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:12px 24px}
 dt{color:var(--soft)}
 dd{font-weight:600;line-height:1.45}
-.hero{background:#140819;color:#fff;--ink:#fff;--bg:#140819;--soft:#cbb6d4}
-.hero{position:relative;display:flex;flex-direction:column;min-height:min(100svh,900px);overflow:hidden}
-.hero>*{position:relative;z-index:1}
-.note p{position:static}
+.hero{background:#07030c;color:#fff;--ink:#fff;--bg:#07030c;--soft:#cbb6d4}
+.hero{height:340vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;display:flex;flex-direction:column}
+.stage>*{position:relative;z-index:1}
 #film{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.hero.flat{background:radial-gradient(circle at 76% 50%,#140819 0 12%,#3b4fa8 17%,#c2187a 21%,#e2a62c 24%,#140819 25%)}
-.hero .intro{grid-template-columns:minmax(0,1fr);gap:36px;width:100%;margin-block:auto;padding-block:32px}
-.hero .intro>*{max-width:min(580px,44vw)}
-.note{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:12px 22px;font-size:15px;color:var(--soft)}
-.note p{max-width:52ch}
+.still .hero{height:auto}
+.still .cap,.still #hint{display:none}
+.flat .stage{background:linear-gradient(180deg,#07030c 45%,#3b1a8f 58%,#1f6fd6 68%,#1fae8e 77%,#d9b52a 86%,#c9341f)}
+.hero .intro{display:flex;flex-direction:column;flex:1;align-items:flex-start;padding-block:clamp(20px,5vh,64px) 8px}
+.hero h1{font-size:clamp(54px,13.2vw,190px);line-height:.9;letter-spacing:-.045em;font-weight:800;margin-left:-.05em}
+.hero .role{margin-top:20px;max-width:26em}
+.hero dl{display:flex;flex-wrap:wrap;gap:12px clamp(24px,4vw,64px);margin-top:auto;width:100%}
+.hero dl div{flex:1 1 240px;max-width:360px}
+.hero dl,.hero .role,.note p,.cap{text-shadow:0 0 14px #07030c,0 0 4px #07030c}
+.hero dt{color:#e4d8ea}
+.hero .line{background:#07030c99}
+.cap{position:absolute!important;left:0;right:0;bottom:15vh;font-size:clamp(32px,5vw,68px);line-height:1.08;letter-spacing:-.03em;font-weight:750;text-wrap:balance;padding-right:max(48px,34vw);visibility:hidden}
+.cap{max-width:1288px;margin-inline:auto}
+.cap.high{bottom:auto;top:clamp(76px,13vh,130px)}
+#pause{margin-left:auto}
+.note{display:flex;gap:16px;align-items:center;justify-content:space-between;padding-block:12px 20px;font-size:15px;color:#e4d8ea}
 button{font:inherit;min-height:44px;padding:0 16px;border:1px solid #a98fb5;border-radius:4px;background:#140819;color:#fff;cursor:pointer}
 button:hover{text-decoration:underline}
 .progress{position:fixed;inset:0 0 auto;height:4px;z-index:5;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#6a35d9,#2f6df0,#19b8c9,#3ecb5a,#f2d02c,#f58a1f,#e02a2a)}
 .anim .rise{opacity:0;transform:translateY(28px)}
 .anim .rise.in{opacity:1;transform:none;transition:opacity .45s ease-out,transform .6s cubic-bezier(.2,.7,.2,1)}
+.anim h2.rise{opacity:1;transform:none;text-shadow:-.55em 0 #ff2d5588,.55em 0 #1fa8ff88,0 -.3em #ffd02a66;color:transparent}
+.anim h2.rise.in{color:inherit;text-shadow:0 0 #ff2d5500,0 0 #1fa8ff00,0 0 #ffd02a00;transition:text-shadow 1.1s cubic-bezier(.15,.8,.2,1),color .8s .15s}
+.three article{perspective:900px}
+.pic{transition:transform .25s ease-out;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 .sweep{clip-path:inset(0 100% 0 0)}
 .sweep.in{clip-path:inset(0);transition:clip-path 2.4s linear}
 .grow{clip-path:inset(100% 0 0 0)}
@@ -102,11 +117,12 @@ footer .btn{background:#fff;color:var(--plum);border-color:#fff}
  .intro,.split,.interests,.interests ul,.rows li,.facts,.three,.group,.group li{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:760px){
- .hero{min-height:0}
- .hero.flat{background:radial-gradient(circle at 54% 72%,#140819 0 80px,#3b4fa8 110px,#c2187a 135px,#e2a62c 155px,#140819 160px)}
- .hero .intro{margin-block:0;padding-block:28px 0}
- .hero .intro>*{max-width:none}
- .note{padding-top:min(96vw,420px)}
+ .hero dl{gap:8px}
+ .hero dl div{flex:1 1 100%;max-width:none;display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:15px}
+ .hero .links{gap:8px}.hero .btn{padding:0 14px;font-size:16px}
+ .cap{bottom:13vh}
+ .cap.high{top:112px}
+ .cap{padding-right:16px}
 }
 @media(prefers-reduced-motion:reduce){.hero *{animation:none!important}html{scroll-behavior:auto}}
 @media print{.rise,.sweep,.grow{opacity:1!important;transform:none!important;clip-path:none!important}.progress,#pause{display:none}}
